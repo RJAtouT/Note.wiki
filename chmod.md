@@ -111,19 +111,20 @@ chmod 修改权限有几种方式有三种，分别是[八进制模式(Octal mod
 |  | 对文件夹及其所有内容，赋予文件所有者修改的权限，移除同组及其他用户修改的权限。 |
 | chmod ug=rw file/directory | sets read and write permissions for owner and group |
 |  | 将文件所有者及同组用户的权限设为读写。 |
-| chmod 664 file | sets read and write permissions for owner and group, and provides read to others. |
+| chmod 664 file/directory | sets read and write permissions for owner and group, and provides read to others. |
 |  | 将文件所有者及同组用户的权限设为读写，将其他用户的权限设为仅有读取。 |
-| chmod 0744 file | sets read, write, and execute permissions for owner, and sets read permission for group and others (the 0 specifies no special modes) |
+| chmod 0744 file/directory | sets read, write, and execute permissions for owner, and sets read permission for group and others (the 0 specifies no special modes) |
 |  | 将文件所有者的权限设为读写及执行，将同组用户及其他用户的权限设为仅有读取。（开头的0表示没有特殊模式） |
 | chmod 1755 file | sets sticky bit, sets read, write, and execute permissions for owner, and sets read and execute permissions for group and others (this suggests that the script be retained in memory) |
-|  | 将文件所有者的权限设为读写及执行，将同组用户及其他用户的权限设为读写。将文件设置为粘滞位，即不能删除，常驻于内存中。 |
-| chmod 4755 file | sets UID, sets read, write, and execute permissions for owner, and sets read and execute permissions for group and others |
-|  | 将文件所有者的权限设为读写及执行，将同组用户及其他用户的权限设为读写。 |
-| chmod 2755 file | sets GID, sets read, write, and execute permissions for owner, and sets read and execute permissions for group and others |
-|  | 将文件所有者的权限设为读写及执行，将同组用户及其他用户的权限设为读写。 |
+|  | 将文件所有者的权限设为读写及执行，将同组用户及其他用户的权限设为读写。（开头的1表示粘滞位模式）将文件设置为粘滞位，即不能删除，常驻于内存中。 |
+| chmod 4755 file/directory | sets UID, sets read, write, and execute permissions for owner, and sets read and execute permissions for group and others |
+|  | 将文件所有者的权限设为读写及执行，将同组用户及其他用户的权限设为读写。（开头的4表示setuid模式）该特殊模式可以使得所有用户运行具有和文件所有者相同的权限。 |
+| chmod 2755 file/directory | sets GID, sets read, write, and execute permissions for owner, and sets read and execute permissions for group and others |
+|  | 将文件所有者的权限设为读写及执行，将同组用户及其他用户的权限设为读写。（开头的2表示setgid模式）该特殊模式可以使得所有用户运行具有和同组用户相同的权限。 |
 | chmod -R u+rwX,g-rwx,o-rx directory | Recursively (i.e. on all files and directories in personalStuff) adds read, write, and special execution permissions for owner, removes read, write, and execution permissions for group, and removes read and execution permissions for others |
-|  |  |
+|  | 对文件夹及其所有内容，赋予文件所有者读写执行的权限，移除同组用户读写执行的权限，移除其他用户读取和执行的权限。 |
 | chmod -R a-x+X directory | Recursively (i.e. on all files and directories in publicDocs) removes execute permission for all classes and adds special execution permission for all classes |
+|  | 对文件夹及其所有内容，移除所有用户执行的权限，但是保留文件夹访问的权限。 |
 
 ***
 ### **总结**
