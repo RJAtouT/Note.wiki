@@ -53,36 +53,77 @@ chmod 修改权限有几种方式有三种，分别是[八进制模式(Octal mod
 
 
 | Reference | Class | Description | 
-|:---:|:---:|:---:|  
+|:---:|:---:|:---:|   
 | u | owner | file's owner | 
+|  |  | 文件所有者 |  
 | g | group | users who are members of the file's group | 
-| o | others | users who are neither the file's owner nor members of the file's group | 
-| a | all | all three of the above, same as ugo | 
+|  |  | 文件所有者所在组 |
+| o | others | users who are neither the file's owner nor members of the file's group |
+|  |  | 所有其他用户 |
+| a | all | all three of the above, same as ugo |
+|  |  | 所有用户, 相当于 ugo。 |
 
 操作(operator)的效果则如下。
 
-|Operator | Description|
+| Operator | Description |
 |:---:|:---:|
 | + | adds the specified modes to the specified classes |
+|  | 为指定的用户类型增加权限。 |
 | - | removes the specified modes from the specified classes |  
+|  | 去除指定用户类型的权限。 |
 | = | the modes specified are to be made the exact modes for the specified classes |  
+|  | 设置指定用户权限的设置，即将用户类型的所有权限重新设置。 |
 
 模式(Mode)选择，对于rwe有着不同的效果，同时还包含了部分的特殊模式的指令。
 
- | Mode | Name | Description | 
-|:---:|:---:|:---:|  
- | r | read | read a file or list a directory's contents | 
- | w | write | write to a file or directory | 
- | x | execute | execute a file or recurse a directory tree | 
- | X | special execute | which is not a permission in itself but rather can be used instead of x. It applies execute permissions to directories regardless of their current permissions and applies execute permissions to a file which already has at least one execute permission bit already set (either owner, group or other). It is only really useful when used with '+' and usually in combination with the -R option for giving group or other access to a big directory tree without setting execute permission on normal files (such as text files), which would normally happen if you just used "chmod -R a+rx .", whereas with 'X' you can do "chmod -R a+rX ." instead | 
- | s | setuid/gid | details in Special modes section | 
- | t | sticky | details in Special modes section | 
+| Mode | Name | Description | 
+|:---:|:------:|:---:|  
+| r | read | read a file or list a directory's contents | 
+|  | 读 | 读取一个文件或者显示文件夹内容的权限。 |
+| w | write | write to a file or directory | 
+|  | 写 | 修改一个文件或者文件夹的权限。 |
+| x | execute | execute a file or recurse a directory tree | 
+|  | 执行 | 执行一个文件或者递归目录树的权限。 |
+| X | special execute | which is not a permission in itself but rather can be used instead of x. It applies execute permissions to directories regardless of their current permissions and applies execute permissions to a file which already has at least one execute permission bit already set (either owner, group or other). It is only really useful when used with '+' and usually in combination with the -R option for giving group or other access to a big directory tree without setting execute permission on normal files (such as text files), which would normally happen if you just used "chmod -R a+rx .", whereas with 'X' you can do "chmod -R a+rX ." instead | 
+|  | 特殊执行 | 大写的X的作用是，赋予文件夹执行的权限即访问的权限，但是不赋予普通文件执行的权限，除非本身就具有执行的权限。通常对于较为庞大的文件夹使用，同时通常配合-R使用，使得可以访问文件夹内所有子文件夹的权限，但不修改普通文件的属性。 |
+| s | set uid/gid | details in Special modes section | 
+|  | 设用户或用户组 |  setuid:设置使文件在执行阶段具有文件所有者的权限；setgid:该权限只对目录有效。目录被设置该位后，任何用户在此目录下创建的文件都具有和该目录所属的组相同的组。(setuid 只对文件有效) (setgid 只对目录有效)  |
+| t | sticky | details in Special modes section | 
+|  | 粘滞位 | 如果希望用户能够修改文件但同时不能删除文件,则可以对文件使用sticky bit位。(sticky只对文件有效)  |
 
 所以我们常用的 chmod +x 代表赋予所有的用户执行(execute)的权限。
 
 * 特殊模式(Special modes)
 
-略
+| Command | Explanation |
+|:---:|:---:|
+| chmod a+r file/directory | adds read permission for all classes (i.e. owner, group and others) |
+|  | 赋予所有用户读取的权限。 |
+| chmod +r file/directory | adds read permission for all classes depending on umask |
+|  | 赋予所有用户读取的权限（缺省默认为所有用户）。 |
+| chmod a-x file/directory | removes execute permission for all classes |
+|  | 移除所有用户执行文件或访问文件夹的权限。 |
+| chmod a+rx file/directory | adds read and execute permissions for all classes |
+|  | 赋予所有用户读取和执行的权限。 |
+| chmod u=rw,g=r,o= file/directory | sets read and write permission for owner, sets read for group, and denies access for others |
+|  | 将文件所有者权限设为读写，将同组用户权限设为读取，其他用户不赋予任何权限。 |
+| chmod -R u+w,go-w directory | adds write permission to the directory and all its contents (i.e. Recursively) for owner, and removes write permission for group and others |
+|  | 对文件夹及其所有内容，赋予文件所有者修改的权限，移除同组及其他用户修改的权限。 |
+| chmod ug=rw file/directory | sets read and write permissions for owner and group |
+|  | 将文件所有者及同组用户的权限设为读写。 |
+| chmod 664 file | sets read and write permissions for owner and group, and provides read to others. |
+|  | 将文件所有者及同组用户的权限设为读写，将其他用户的权限设为仅有读取。 |
+| chmod 0744 file | sets read, write, and execute permissions for owner, and sets read permission for group and others (the 0 specifies no special modes) |
+|  | 将文件所有者的权限设为读写及执行，将同组用户及其他用户的权限设为仅有读取。（开头的0表示没有特殊模式） |
+| chmod 1755 file | sets sticky bit, sets read, write, and execute permissions for owner, and sets read and execute permissions for group and others (this suggests that the script be retained in memory) |
+|  | 将文件所有者的权限设为读写及执行，将同组用户及其他用户的权限设为读写。将文件设置为粘滞位，即不能删除，常驻于内存中。 |
+| chmod 4755 file | sets UID, sets read, write, and execute permissions for owner, and sets read and execute permissions for group and others |
+|  | 将文件所有者的权限设为读写及执行，将同组用户及其他用户的权限设为读写。 |
+| chmod 2755 file | sets GID, sets read, write, and execute permissions for owner, and sets read and execute permissions for group and others |
+|  | 将文件所有者的权限设为读写及执行，将同组用户及其他用户的权限设为读写。 |
+| chmod -R u+rwX,g-rwx,o-rx directory | Recursively (i.e. on all files and directories in personalStuff) adds read, write, and special execution permissions for owner, removes read, write, and execution permissions for group, and removes read and execution permissions for others |
+|  |  |
+| chmod -R a-x+X directory | Recursively (i.e. on all files and directories in publicDocs) removes execute permission for all classes and adds special execution permission for all classes |
 
 ***
 ### **总结**
